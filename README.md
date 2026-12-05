@@ -5,6 +5,16 @@ NeuroAccess is an AI-powered full-stack web accessibility platform designed to t
 It combines real-time headless web extraction (**Puppeteer**), AI cognitive simplification, translation, and vision description (**Google Gemini 3.x Flash**), customizable visual typography and contrast themes (**React 18 + Vite + CSS Variables**), localized **English / Hindi / Kannada** UI and Text-to-Speech (**Web Speech Synthesis API**), and persistent accessibility profiles (**MongoDB + Mongoose** with automatic in-memory fallback).
 
 ---
+## Demonstrations
+<img height="250" alt="image" src="https://github.com/user-attachments/assets/8bdfd3bb-e3ec-4412-9e85-7505886b0dd4" />  &nbsp; &nbsp;
+<img height="250" alt="Screenshot 2026-12-05 210758" src="https://github.com/user-attachments/assets/b88ec9f9-97ee-4bd3-a298-af82762f78a3" /> <br> <br> <br>
+<img height="400" alt="ui_lang_hindi" src="https://github.com/user-attachments/assets/b6e8f54d-553e-4a7d-a220-058bff13ee03" />
+
+---
+## Work Flow
+<img width="700" alt="diagram_ai_pipeline" src="https://github.com/user-attachments/assets/f1ba5210-c5e1-4e5b-ba81-34820e3937b7" />
+
+---
 
 ## Features
 
