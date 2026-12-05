@@ -536,4 +536,6 @@ export const AccessibleReader = ({ content }) => {
           );
         })}
       </article>
-    <
+    </div>
+  );
+};
