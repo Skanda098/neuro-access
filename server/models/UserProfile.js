@@ -11,7 +11,12 @@ const userProfileSchema = new mongoose.Schema(
       enum: ['standard', 'dark', 'high-contrast', 'sepia'],
       default: 'standard'
     },
-    speechRate: { type: Number, default: 1.0 }
+    speechRate: { type: Number, default: 1.0 },
+    language: {
+      type: String,
+      enum: ['en', 'hi', 'kn'],
+      default: 'en'
+    }
   },
   { timestamps: true }
 );

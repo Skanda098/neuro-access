@@ -1,33 +1,36 @@
-import React, { useState, useContext, useEffect } from 'react';
+import React, { useState, useContext, useEffect, useMemo } from 'react';
 import { ProfileContext } from '../context/ProfileContext';
+import { LANG_BCP47, getTranslations } from '../utils/translations';
 import './AudioPlayer.css';
 
 // Client-side sanitizer for speech synthesis
 const sanitizeForTTS = (str) => {
   if (!str) return '';
   return str
-    .replace(/[#*_\-~`>]/g, '')  // Strip lingering Markdown characters
-    .replace(/\s+/g, ' ')        // Clean extra spacing
+    .replace(/[#*_~`>]/g, '')
+    .replace(/(^|\s)-+(\s|$)/g, ' ')
+    .replace(/\s+/g, ' ')
     .trim();
 };
 
 export const AudioPlayer = ({ content }) => {
   const { profile } = useContext(ProfileContext);
+  const lang = profile?.language || 'en';
+  const t = getTranslations(lang);
+
   const [isPlaying, setIsPlaying] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [voices, setVoices] = useState([]);
   const [selectedVoice, setSelectedVoice] = useState(null);
 
+  const matchingVoices = useMemo(
+    () => voices.filter((v) => v.lang?.toLowerCase().startsWith(lang)),
+    [voices, lang]
+  );
+
   useEffect(() => {
     const loadVoices = () => {
-      const availableVoices = window.speechSynthesis.getVoices();
-      setVoices(availableVoices);
-
-      const naturalVoice = availableVoices.find(
-        (v) => v.lang.startsWith('en') && (v.name.includes('Natural') || v.name.includes('Google') || v.name.includes('Online'))
-      ) || availableVoices.find((v) => v.lang.startsWith('en')) || availableVoices[0];
-
-      setSelectedVoice(naturalVoice);
+      setVoices(window.speechSynthesis.getVoices());
     };
 
     loadVoices();
@@ -42,8 +45,21 @@ export const AudioPlayer = ({ content }) => {
     };
   }, []);
 
+  useEffect(() => {
+    const naturalVoice =
+      matchingVoices.find(
+        (v) =>
+          v.name.includes('Natural') ||
+          v.name.includes('Google') ||
+          v.name.includes('Online')
+      ) ||
+      matchingVoices[0] ||
+      null;
+    setSelectedVoice(naturalVoice);
+  }, [matchingVoices, lang]);
+
   const handlePlay = () => {
-    if (!('speechSynthesis' in window)) return;
+    if (!('speechSynthesis' in window) || !content) return;
 
     if (isPaused) {
       window.speechSynthesis.resume();
@@ -58,18 +74,23 @@ export const AudioPlayer = ({ content }) => {
     if (content.title) {
       speechQueue.push(sanitizeForTTS(content.title));
     }
-    
-    content.paragraphs.forEach((p, idx) => {
+
+    content.paragraphs?.forEach((p, idx) => {
       speechQueue.push(sanitizeForTTS(p));
-      if (content.images[idx]) {
-        speechQueue.push(`Visual Description: ${sanitizeForTTS(content.images[idx].description)}`);
+      if (content.images?.[idx]) {
+        speechQueue.push(
+          `${t.visualDescriptionPrefix} ${sanitizeForTTS(content.images[idx].description)}`
+        );
       }
     });
 
     speechQueue.forEach((text) => {
       if (!text) return;
       const utterance = new SpeechSynthesisUtterance(text);
-      if (selectedVoice) utterance.voice = selectedVoice;
+      utterance.lang = LANG_BCP47[lang] || 'en-US';
+      if (selectedVoice && selectedVoice.lang?.toLowerCase().startsWith(lang)) {
+        utterance.voice = selectedVoice;
+      }
       utterance.rate = profile.speechRate;
 
       utterance.onend = () => {
@@ -101,30 +122,38 @@ export const AudioPlayer = ({ content }) => {
 
   return (
     <div className="audio-player-bar">
-      <span>Audio Assistant:</span>
-      
-      {voices.length > 0 && (
-        <select
-          value={selectedVoice?.name || ''}
-          onChange={(e) => setSelectedVoice(voices.find((v) => v.name === e.target.value))}
-          style={{ padding: '6px', borderRadius: '4px' }}
-        >
-          {voices
-            .filter((v) => v.lang.startsWith('en'))
-            .map((voice) => (
-              <option key={voice.name} value={voice.name}>
-                {voice.name} ({voice.lang})
-              </option>
-            ))}
-        </select>
-      )}
+      <span>{t.audioAssistant}</span>
+
+      <select
+        value={selectedVoice?.name || ''}
+        onChange={(e) =>
+          setSelectedVoice(matchingVoices.find((v) => v.name === e.target.value) || null)
+        }
+        style={{ padding: '6px', borderRadius: '4px' }}
+      >
+        {matchingVoices.length > 0 ? (
+          matchingVoices.map((voice) => (
+            <option key={voice.name} value={voice.name}>
+              {voice.name} ({voice.lang})
+            </option>
+          ))
+        ) : (
+          <option value="">{t.voiceDefaultLabel}</option>
+        )}
+      </select>
 
       {!isPlaying ? (
-        <button className="audio-btn play" onClick={handlePlay}>Play Speech</button>
+        <button className="audio-btn play" onClick={handlePlay}>
+          {t.playSpeech}
+        </button>
       ) : (
-        <button className="audio-btn pause" onClick={handlePause}>Pause</button>
+        <button className="audio-btn pause" onClick={handlePause}>
+          {t.pauseSpeech}
+        </button>
       )}
-      <button className="audio-btn stop" onClick={handleStop}>Stop</button>
+      <button className="audio-btn stop" onClick={handleStop}>
+        {t.stopSpeech}
+      </button>
     </div>
   );
 };

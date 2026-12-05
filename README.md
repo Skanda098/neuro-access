@@ -1,76 +1,68 @@
-<h1>Neuro-access</h1>
-The core concept of NeuroAccess is Adaptive Web Transformation: rather than forcing users to adapt to inaccessible websites, NeuroAccess adapts the website to match the user's specific cognitive and visual needs <br><br>
+# NeuroAccess | Cognitive & Vision-Accessible Content Adapter
 
-<img width="325" alt="Screenshot 2026-09-27 143037" src="https://github.com/user-attachments/assets/c9a28d6d-8e6e-4c82-99d3-9fb4427b6fe6" /> &nbsp;&nbsp;&nbsp;&nbsp;
-<img width="325" alt="image" src="https://github.com/user-attachments/assets/54c85192-15d8-4848-b5d6-002f367a9bf3" />
+NeuroAccess is an AI-powered full-stack web accessibility platform designed to transform complex, cluttered web pages into clean, readable, multilingual, and audibly accessible content tailored for neurodivergent individuals (ADHD, dyslexia, cognitive fatigue) and visually impaired users.
 
-<hr>
-<h2>Programming Languages and Libraries used :  </h2>
-<ul>
-  <li> HTML, CSS, JS </li>
-  <li> MongoDB, Express.js, React (Vite) , Node.js, </li>
-  <li> Web Speech Synthesis API, npm, Mongoose, Puppeteer, Google Gemini API </a></li>
-</ul> <br>
+It combines real-time headless web extraction (**Puppeteer**), AI cognitive simplification, translation, and vision description (**Google Gemini 3.x Flash**), customizable visual typography and contrast themes (**React 18 + Vite + CSS Variables**), localized **English / Hindi / Kannada** UI and Text-to-Speech (**Web Speech Synthesis API**), and persistent accessibility profiles (**MongoDB + Mongoose** with automatic in-memory fallback).
 
-<img width="700" alt="image" src="https://github.com/user-attachments/assets/2bb66136-0c2f-43e7-9002-2c9dc97c7ffc" />
+---
 
+## Features
 
+- **Multilingual Visual & Audio Accessibility (English / हिन्दी / ಕನ್ನಡ):** Switch the entire interface, adapted article content, AI image captions, and Web Speech Synthesis narration seamlessly between **English (`en-US`)**, **Hindi (`hi-IN`)**, and **Kannada (`kn-IN`)**.
+- **AI Content Simplification & Noise Removal:** Automatically strips ads, headers, sidebars, and navigation clutter via Puppeteer and rephrases dense prose into short, active-voice, conversational paragraphs.
+- **AI Vision Scene Descriptions:** Generates concise plain-text descriptions for embedded article images so visually impaired users receive full context inline during audio playback.
+- **Accessible Reader & Skimmable TTS:** Includes Bold/Italic/Underline text toggles, a YouTube-style skimmable progress slider, chunked sequential playback preventing Chrome's 15-second timeout, and Unicode-aware word-level highlighting across Latin, Devanagari, and Kannada scripts.
+- **Customizable Contrast Themes & Typography:** Real-time switching across *Standard*, *Dark*, *High Contrast*, and *Sepia* themes, font size (`14px`–`32px`), line spacing (`1.2`–`2.5`), font family, and speech rate (`0.5x`–`2.0x`).
+- **Persistent Profiles:** Saves accessibility preferences and selected language in MongoDB (with graceful in-memory and `localStorage` fallbacks when MongoDB is offline).
 
-<hr>
-<h2>Programs to be Installed : </h2>
-<ul>
-  <li> <a href="https://nodejs.org/en/download">Node.js (LTS Version) </a></li>
-  <li> <a href="https://www.mongodb.com/try/download/community-kubernetes-operator"> MongoDB Community Server </a></li>
-  <li> <a href="https://aistudio.google.com/api-keys"> Google AI Studio (Gemini API Key) </a></li>
-</ul>
-<hr>
+---
 
-<h2>Step 1 : Clone the Repository</h2>
-Open cmd and type the following code :
+## Tech Stack
 
-```
+- **Front-End:** React 18, Vite, CSS3 Custom Properties, Axios, Web Speech Synthesis API
+- **Back-End:** Node.js, Express.js, Mongoose (MongoDB), Puppeteer, `@google/genai`
+- **AI Models:** Google Gemini 3.x Flash fallback chain (`gemini-3.8-flash` → `gemini-3.5-flash-lite` → `gemini-2.5-flash`)
 
+---
+
+## Local Setup & Run Instructions
+
+### 1. Clone the Repository
+```bash
 git clone https://github.com/Skanda098/neuro-access.git
 cd neuro-access
 ```
 
-<h2>Step 2 : </h2>
-Inside the server Folder Create a .env File consisting of :
-
-```
-
+### 2. Configure and Start the Back-End (`server/`)
+Create `server/.env` (see `server/.env.example`):
+```env
 PORT=5000
 MONGO_URI=mongodb://127.0.0.1:27017/neuroaccess
 GEMINI_API_KEY=YOUR_ACTUAL_GEMINI_API_KEY_HERE
+ALLOWED_ORIGIN=http://localhost:3000
 ```
-
-Replace the API_KEY with your actual api key from Google AI Studio
-
-<h2>Step 3 : </h2>
-Close all the existing cmd tabs <br>
-Open a new cmd inside the neuro-access folder <br>
-then type the following commands one by one to start the backend :
-
-```
-
+Install dependencies and run the server:
+```bash
 cd server
 npm install
-npm install express cors dotenv puppeteer @google/genai mongoose
 npm run dev
 ```
 
-<h2>Step 4 : </h2>
-Open a new cmd inside the neuro-access folder <br>
-then type the following commands one by one to start the frontend :
-
-```
-
+### 3. Start the Front-End (`client/`)
+Open a new terminal:
+```bash
 cd client
 npm install
 npm run dev
 ```
-<h2>Step 5 : </h2>
-Open   
+Open `http://localhost:3000` in Chrome or Microsoft Edge, select **English**, **हिन्दी**, or **ಕನ್ನಡ**, paste an article URL, and click **Adapt Content**.
 
-```http://localhost:3000``` 
-in Google Chrome, paste an article link, and click Adapt Content.
+---
+
+## API Endpoints
+
+- `GET /api/health` — Returns service health, MongoDB status, and Gemini API configuration status.
+- `GET /api/profile` — Fetches the saved user accessibility profile (including `language`).
+- `PUT /api/profile` — Updates accessibility settings and language preference.
+- `POST /api/adapter/process` — Scrapes, simplifies, and localizes a target URL (`{ url, language }`).
+- `POST /api/adapter/translate` — Translates and adapts an already-loaded article into `en`, `hi`, or `kn`.
